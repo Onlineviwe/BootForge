@@ -1,0 +1,84 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%92%BE%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="BootForge — загрузочные флешки без возни">
+<meta property="og:description" content="Запись ISO, Windows-образы, мультизагрузка, библиотека систем и сборки в одном приложении.">
+<meta property="og:type" content="website">
+<title>BootForge — загрузочные флешки без возни</title>
+<meta name="description" content="BootForge: запись ISO на флешку, библиотека систем, разделы, программы и готовые сборки в одном приложении.">
+<style>
+:root{--a:#6c7bff;--bg:#0c0e14;--p:#151823;--p2:#1d2130;--t:#e8eaf2;--m:#8a90a6;--l:#262b3d}
+@media(prefers-color-scheme:light){:root{--bg:#f2f3f8;--p:#fff;--p2:#f0f1f7;--t:#161821;--m:#5f657a;--l:#dfe2ee}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;color:var(--t);background:radial-gradient(900px 520px at 80% -6%,color-mix(in srgb,var(--a) 28%,transparent),transparent),var(--bg)}
+a{color:inherit}.w{max-width:1080px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none}.logo i{font-style:normal;color:var(--a)}
+header nav a{margin-left:22px;color:var(--m);text-decoration:none;font-size:15px}header nav a:hover{color:var(--t)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:56px 0 70px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.035em;margin:0 0 18px}h1 em{font-style:normal;color:var(--a)}
+.lead{color:var(--m);font-size:18px;margin:0 0 28px;max-width:34em}
+.btn{display:inline-block;padding:14px 26px;border-radius:12px;background:var(--a);color:#fff;font-weight:600;text-decoration:none;border:1px solid var(--a)}
+.btn:hover{filter:brightness(1.1)}.btn.g{background:transparent;color:var(--t);border-color:var(--l);margin-left:10px}.btn.g:hover{border-color:var(--a)}
+.note{color:var(--m);font-size:13px;margin-top:14px}
+.win{background:var(--p);border:1px solid var(--l);border-radius:16px;display:flex;overflow:hidden;box-shadow:0 30px 80px -30px color-mix(in srgb,var(--a) 55%,transparent);min-height:300px}
+.win .sb{width:34%;padding:16px 10px;border-right:1px solid var(--l);font-size:12.5px;color:var(--m)}
+.win .sb b{display:block;color:var(--t);font-size:15px;padding:0 8px 12px}.win .sb span{display:block;padding:7px 8px;border-radius:8px}
+.win .sb span.on{background:var(--p2);color:var(--t);box-shadow:inset 3px 0 var(--a)}
+.win .mn{flex:1;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+.fld{background:var(--p2);border:1px solid var(--l);border-radius:10px;padding:10px 12px;color:var(--m)}.fld b{color:var(--t);font-weight:500}
+.pb{height:9px;background:var(--p2);border-radius:99px;overflow:hidden}.pb i{display:block;height:100%;width:68%;background:var(--a)}
+.go{align-self:flex-start;background:var(--a);color:#fff;border-radius:9px;padding:8px 16px;font-weight:600}
+section{padding:60px 0}h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.025em;margin:0 0 10px}.sub{color:var(--m);margin:0 0 32px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:22px}.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--m);font-size:15px}
+.card .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a);font-weight:700;margin-bottom:12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{padding:7px 14px;border-radius:99px;background:var(--p);border:1px solid var(--l);font-size:14px}
+.dl{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 24%,var(--p)),var(--p));border:1px solid var(--l);border-radius:22px;padding:40px;text-align:center}
+details{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:16px 20px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{color:var(--m);margin:10px 0 0}
+footer{padding:36px 0 50px;color:var(--m);font-size:14px;border-top:1px solid var(--l);margin-top:40px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}header nav a:not(:last-child){display:none}}
+</style></head><body><div class="w">
+<header><a class="logo" href="#">Boot<i>Forge</i></a><nav><a href="#features">Возможности</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a><a href="#download">Скачать</a></nav></header>
+<div class="hero"><div>
+<h1>Загрузочная флешка <em>в один заход</em></h1>
+<p class="lead">Запишите систему, разбейте флешку на тома, добавьте нужные программы и сохраните всё как сборку. Всё в одном красивом приложении.</p>
+<a class="btn" href="downloads/BootForge-Install.zip" download>Скачать для Windows (.zip)</a><a class="btn g" href="#how">Как это работает</a>
+<p class="note">Windows 10/11 · нужны права администратора · бесплатно</p></div>
+<div class="win" aria-hidden="true"><div class="sb"><b>BootForge</b><span class="on">Запись</span><span>Библиотека систем</span><span>Тома</span><span>Программы</span><span>Сборки</span><span>Оформление</span></div>
+<div class="mn"><div class="fld">Флешка<br><b>SanDisk Ultra · 32,0 ГБ</b></div><div class="fld">Образ<br><b>ubuntu-24.04-desktop-amd64.iso</b></div><div class="pb"><i></i></div><div>Запись образа · 68% · 41 МБ/с</div><div class="go">Записать на флешку</div></div></div></div>
+
+<section id="features"><h2>Всё, что нужно, в одном окне</h2><p class="sub">Без десятка утилит: от скачивания системы до готовой флешки с вашими программами.</p><div class="grid">
+<div class="card"><h3>Запись образов</h3><p>ISO и IMG пишутся напрямую на устройство с прогрессом и скоростью.</p></div>
+<div class="card"><h3>Мультизагрузка и Windows</h3><p>Несколько систем на одной флешке и установочные образы Windows.</p></div>
+<div class="card"><h3>Библиотека систем</h3><p>Актуальные образы скачиваются с официальных серверов в один клик.</p></div>
+<div class="card"><h3>Тома на флешке</h3><p>Дополнительные разделы с метками и файловыми системами exFAT, FAT32, NTFS, ext4.</p></div>
+<div class="card"><h3>Ваши программы</h3><p>Файлы с компьютера или по ссылке окажутся в папке Tools на флешке.</p></div>
+<div class="card"><h3>Готовые сборки</h3><p>Сохраните набор «образ + тома + программы» и применяйте в один клик.</p></div>
+<div class="card"><h3>Своё оформление</h3><p>Тёмная, светлая или AMOLED-тема, акцентный цвет и скругление на ваш вкус.</p></div></div></section>
+
+<section id="how"><h2>Три шага</h2><p class="sub">Хватит и пары минут, не считая времени записи.</p><div class="grid">
+<div class="card"><div class="n">1</div><h3>Выберите систему</h3><p>Скачайте из библиотеки или укажите свой ISO.</p></div>
+<div class="card"><div class="n">2</div><h3>Настройте флешку</h3><p>Задайте тома и добавьте программы, которые нужны под рукой.</p></div>
+<div class="card"><div class="n">3</div><h3>Запишите</h3><p>Нажмите одну кнопку и дождитесь сообщения «Готово».</p></div></div></section>
+
+<section><h2>Библиотека систем</h2><p class="sub">Версии подбираются автоматически, каждый раз берётся актуальная.</p>
+<div class="tags"><span>Ubuntu 24.04 LTS</span><span>Debian</span><span>Kali Linux</span><span>Alpine Linux</span><span>Arch Linux</span><span>Windows 10/11 (через сайт Microsoft)</span><span>Свой образ по ссылке</span></div></section>
+
+<section id="download"><div class="dl"><h2>Скачайте BootForge</h2><p class="sub" style="margin:0 auto 24px">Архив для Windows 10/11 с установщиком внутри. Распакуйте его и запустите файл BootForge-Install.bat: всё нужное скачается и установится само.</p>
+<a class="btn" href="downloads/BootForge-Install.zip" download>Скачать BootForge-Install.zip</a>
+<p class="note">Как установить: распакуйте архив (правый клик, «Извлечь всё»), затем правый клик по BootForge-Install.bat и «Запуск от имени администратора». Нужен интернет, процесс займёт 5–10 минут.</p>
+<p class="note">Если Windows SmartScreen предупредит о неизвестном издателе, нажмите «Подробнее» → «Выполнить в любом случае».</p></div></section>
+
+<section id="faq"><h2>Вопросы</h2><br>
+<details><summary>Данные на флешке сохранятся?</summary><p>Нет. Перед записью диск полностью очищается, а приложение просит подтверждение с названием устройства. Сохраните нужное заранее.</p></details>
+<details><summary>Можно ли записать несколько систем на одну флешку?</summary><p>Да. Вкладка «Мультизагрузка» ставит загрузчик Ventoy и копирует выбранные образы, включая Windows. Выбирать систему можно при включении компьютера.</p></details>
+<details><summary>А Windows-образы поддерживаются?</summary><p>Да. BootForge сам распознаёт установочный ISO Windows, форматирует флешку в FAT32, копирует файлы и при необходимости делит большой install.wim.</p></details>
+<details><summary>Почему нужны права администратора?</summary><p>Windows разрешает писать на физический диск только администратору.</p></details>
+<details><summary>Windows можно скачать прямо в программе?</summary><p>Microsoft не даёт прямых ссылок, поэтому BootForge открывает официальную страницу. Скачанный ISO выбираете как обычный файл.</p></details></section>
+<footer>BootForge · будьте внимательны при выборе диска: запись необратима. <a id="gh" href="#" hidden>Исходный код на GitHub</a></footer>
+<script>
+/* ссылка на репозиторий считается из адреса GitHub Pages: user.github.io/repo/ */
+(function(){var m=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
+if(m&&r){var a=document.getElementById("gh");a.href="https://github.com/"+m[1]+"/"+r;a.hidden=false}})();
+</script></div></body></html>

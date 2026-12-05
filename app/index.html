@@ -1,0 +1,127 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>BootForge</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<style>
+:root{--a:#6c7bff;--bg:#0c0e14;--p:#151823;--p2:#1d2130;--t:#e8eaf2;--m:#8a90a6;--l:#262b3d;--r:14px}
+[data-th=light]{--bg:#eceef5;--p:#fff;--p2:#f3f4f9;--t:#161821;--m:#666c80;--l:#dde0ec}
+[data-th=amoled]{--bg:#000;--p:#0a0a0e;--p2:#14141b;--l:#20202b}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;font:14px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;color:var(--t);
+background:radial-gradient(800px 480px at 90% -8%,color-mix(in srgb,var(--a) 26%,transparent),transparent),var(--bg)}
+nav{width:216px;padding:22px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--l)}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.02em;padding:0 10px 18px}.logo i{font-style:normal;color:var(--a)}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;color:var(--m);display:flex;gap:10px;align-items:center}
+nav button:hover{background:var(--p)}nav button.on{background:var(--p);color:var(--t);box-shadow:inset 3px 0 var(--a)}
+nav .sp{flex:1}#adm{font-size:12px;color:var(--m);padding:10px}
+main{flex:1;overflow:auto;padding:30px 36px}h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}.sub{color:var(--m);margin:0 0 24px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+button.b,select,input{font:inherit;color:var(--t);background:var(--p2);border:1px solid var(--l);border-radius:10px;padding:9px 13px;outline:0}
+input:focus,select:focus{border-color:var(--a)}button.b{cursor:pointer}button.b:hover{border-color:var(--a)}
+button.pri{background:var(--a);border-color:var(--a);color:#fff;font-weight:600;padding:12px 22px}button.pri:disabled{opacity:.45;cursor:not-allowed}
+button.x{padding:6px 10px}.m{color:var(--m);font-size:12.5px}.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--p2);color:var(--m);font-size:12px}
+.bar{height:10px;background:var(--p2);border-radius:99px;overflow:hidden}.bar>div{height:100%;width:0;background:var(--a);transition:width .2s}
+#log{background:var(--bg);border-radius:10px;padding:12px;height:130px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:var(--m);white-space:pre-wrap}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left}th{color:var(--m);font-weight:500;font-size:12.5px}td input,td select{width:100%}
+.seg{display:flex;height:34px;border-radius:10px;overflow:hidden;gap:2px;margin:14px 0 4px}.seg div{display:flex;align-items:center;padding:0 10px;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden}
+.pick{cursor:pointer}.pick.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+</style></head><body>
+<nav><div class="logo">Boot<i>Forge</i></div><div id="nv"></div><div class="sp"></div><div id="adm"></div></nav>
+<main id="v"></main>
+<script>
+const $=s=>document.querySelector(s),GB=n=>(n/1073741824).toFixed(1)+' ГБ',MB=n=>(n/1048576).toFixed(0)+' МБ';
+const st=JSON.parse(localStorage.bf2||'{}');
+const S=Object.assign({volumes:[{label:'DATA',size:0,fs:'exfat'}],useVol:false,tools:[],builds:[],ui:{a:'#6c7bff',th:'dark',r:14}},st,{page:'write',mode:'auto',kind:null,picks:[],extra:[],drives:[],drive:null,iso:null,isos:[],log:[],prog:{p:0,t:'',s:0},busy:false,dl:{}});
+const save=()=>localStorage.bf2=JSON.stringify({volumes:S.volumes,useVol:S.useVol,tools:S.tools,builds:S.builds,ui:S.ui});
+const LIB=[
+{id:'ubuntu',n:'Ubuntu 24.04 LTS',d:'Desktop. Самая популярная система для старта',dir:'https://releases.ubuntu.com/24.04/',re:'ubuntu-24\\.04(\\.\\d+)?-desktop-amd64\\.iso'},
+{id:'debian',n:'Debian',d:'Netinstall. Стабильная основа многих дистрибутивов',dir:'https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/',re:'debian-[\\d.]+-amd64-netinst\\.iso'},
+{id:'kali',n:'Kali Linux',d:'Инструменты для пентеста и аудита безопасности',dir:'https://cdimage.kali.org/current/',re:'kali-linux-[\\w.]+-installer-amd64\\.iso'},
+{id:'alpine',n:'Alpine Linux',d:'Крошечный, ~250 МБ. Для серверов и спасения',dir:'https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/',re:'alpine-standard-[\\d.]+-x86_64\\.iso'},
+{id:'arch',n:'Arch Linux',d:'Всегда свежий образ, установка вручную',url:'https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso'}];
+const NAV=[['write','Запись'],['multi','Мультизагрузка'],['lib','Библиотека систем'],['vol','Тома'],['tools','Программы'],['builds','Сборки'],['ui','Оформление']];
+function theme(){const r=document.documentElement;r.dataset.th=S.ui.th;r.style.setProperty('--a',S.ui.a);r.style.setProperty('--r',S.ui.r+'px')}
+function go(p){S.page=p;draw()}
+function draw(){theme();$('#nv').innerHTML=NAV.map(([k,n])=>`<button class="${S.page==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+$('#v').innerHTML=PAGES[S.page]();if(S.page=='write'||S.page=='multi')upd()}
+const pct=p=>Math.round(p*100);
+function upd(){const b=$('#pb');if(!b)return;b.style.width=pct(S.prog.p)+'%';$('#pt').textContent=S.prog.t?`${S.prog.t} · ${pct(S.prog.p)}%${S.prog.s?' · '+MB(S.prog.s)+'/с':''}`:'';const l=$('#log');l.textContent=S.log.join('\n');l.scrollTop=1e9}
+const needed=()=>S.volumes.reduce((a,v)=>a+(v.size||0),0);
+const PAGES={
+write:()=>`<h1>Запись</h1><p class="sub">Выберите флешку и образ — BootForge запишет его и подготовит тома.</p>
+<div class="card"><h3>Флешка</h3><div class="row"><select class="grow" onchange="S.drive=S.drives.find(d=>d.id==this.value);draw()">
+<option value="">${S.drives.length?'Выберите устройство':'Флешки не найдены'}</option>${S.drives.map(d=>`<option value="${d.id}" ${S.drive&&S.drive.id==d.id?'selected':''}>${d.name} · ${GB(d.size)} · ${d.path}</option>`).join('')}</select>
+<button class="b" onclick="refresh()">Обновить</button></div>
+<div class="row" style="margin-top:12px"><span class="m grow">Флешка после записи выглядит «сломанной» (не открывается, показывает мало места)? Верните её в обычное состояние:</span><select id="rfs"><option>exfat</option><option>fat32</option><option>ntfs</option></select><button class="b" ${S.busy?'disabled':''} onclick="restore()">Восстановить флешку</button></div></div>
+<div class="card"><h3>Образ</h3><div class="row"><div class="grow m">${S.iso?S.iso:'Образ не выбран'}</div>
+<button class="b" onclick="api.pickIso().then(p=>{if(p)setIso(p)})">Выбрать файл</button><button class="b" onclick="go('lib')">Из библиотеки</button></div>
+${S.iso?`<div class="row" style="margin-top:10px"><span class="m grow">${S.kind==='windows'?'Это установочный образ Windows: флешка будет отформатирована в FAT32, файлы скопированы, install.wim при необходимости разделён.':S.kind==='raw'?'Образ будет записан как есть (Linux и другие гибридные образы).':'Определяю тип образа…'}</span>
+<select onchange="S.mode=this.value;draw()"><option value="auto" ${S.mode=='auto'?'selected':''}>Режим: авто</option><option value="windows" ${S.mode=='windows'?'selected':''}>Windows-образ</option><option value="raw" ${S.mode=='raw'?'selected':''}>Записать как есть</option></select></div>`:''}
+${S.isos.length?`<div class="row" style="margin-top:10px">${S.isos.map(i=>`<span class="tag pick ${S.iso==i.path?'on':''}" onclick="setIso('${i.path.replace(/\\/g,'\\\\')}')">${i.name} · ${GB(i.size)}</span>`).join('')}</div>`:''}</div>
+<div class="card"><h3>Что запишем</h3><div class="m">Образ ${S.iso?'выбран':'не выбран'} · ${S.useVol?S.volumes.length+' том(а) для данных':'без дополнительных томов'} · программ: ${S.tools.length}</div></div>
+<div class="row" style="margin:16px 0"><button class="b pri" ${S.busy||!S.drive||!S.iso?'disabled':''} onclick="flash()">${S.busy?'Идёт запись…':'Записать на флешку'}</button><span class="m">Все данные на флешке будут удалены</span></div>
+<div class="bar"><div id="pb"></div></div><div class="m" id="pt" style="margin:6px 0 12px"></div><div id="log"></div>`,
+multi:()=>{const all=[...S.isos,...S.extra];return`<h1>Мультизагрузка</h1><p class="sub">Много систем на одной флешке, включая Windows. Загрузочное меню даёт открытый проект Ventoy: BootForge скачает и установит его сам.</p>
+<div class="card"><h3>1. Установка загрузчика</h3><div class="row"><span class="m grow">${S.drive?S.drive.name+' · '+GB(S.drive.size):'Флешка не выбрана: выберите её на вкладке «Запись»'}</span>
+<button class="b" onclick="api.ventoyGui()">Открыть Ventoy</button><button class="b pri" style="padding:9px 18px" ${S.busy||!S.drive?'disabled':''} onclick="ventoy()">Установить мультизагрузку</button></div>
+<p class="m" style="margin:8px 0 0">Все данные на флешке будут удалены. Нужны Windows или Linux и интернет.</p></div>
+<div class="card"><h3>2. Образы на флешке</h3>${all.length?all.map(i=>`<label class="row" style="padding:5px 0"><input type="checkbox" ${S.picks.includes(i.path)?'checked':''} onchange="pick('${i.path.replace(/\\/g,'\\\\')}',this.checked)"><span class="grow">${i.name}</span><span class="m">${i.size?GB(i.size):''}</span></label>`).join(''):'<p class="m">Пока нет образов. Скачайте в библиотеке или добавьте свои файлы.</p>'}
+<div class="row" style="margin-top:12px"><button class="b" onclick="go('lib')">Скачать системы</button><button class="b" onclick="addExtra()">Добавить файлы…</button>
+<span class="grow"></span><button class="b pri" style="padding:9px 18px" ${S.busy||!S.drive||!S.picks.length?'disabled':''} onclick="addIsos()">Скопировать на флешку (${S.picks.length})</button></div>
+<p class="m" style="margin:8px 0 0">Программы из вкладки «Программы» ляжут в папку Tools. Образы можно потом добавлять и обычным копированием: Ventoy подхватит любой .iso.</p></div>
+<div class="bar"><div id="pb"></div></div><div class="m" id="pt" style="margin:6px 0 12px"></div><div id="log"></div>`},
+lib:()=>`<h1>Библиотека систем</h1><p class="sub">Скачиваем актуальную версию прямо с официальных серверов.</p><div class="grid">
+${LIB.map(o=>{const d=S.dl[o.id]||{};return`<div class="card"><h3>${o.n}</h3><p class="m">${o.d}</p>
+${d.err?`<p class="m" style="color:#ff6b6b">${d.err}</p>`:''}<div class="bar"><div style="width:${d.total?pct(d.got/d.total):d.done?100:0}%"></div></div>
+<div class="m" style="margin:6px 0">${d.busy?(d.total?`${GB(d.got)} из ${GB(d.total)} · ${MB(d.speed||0)}/с`:'Ищем образ…'):d.done?'Скачано':''}</div>
+<button class="b" ${d.busy?'disabled':''} onclick="dlOs('${o.id}')">${d.done?'Скачать заново':'Скачать'}</button>
+${d.done?`<button class="b pri" style="padding:9px 14px" onclick="setIso(S.dl['${o.id}'].path);go('write')">Использовать</button>`:''}</div>`}).join('')}
+<div class="card"><h3>Windows 10 / 11</h3><p class="m">Microsoft не даёт прямых ссылок. Скачайте ISO на официальной странице и выберите файл при записи.</p><button class="b" onclick="api.open('https://www.microsoft.com/software-download/windows11')">Открыть страницу Microsoft</button></div></div>
+<div class="card"><h3>Свой образ по ссылке</h3><div class="row"><input id="cu" class="grow" placeholder="https://…/system.iso"><button class="b" onclick="dlCustom()">Скачать</button></div></div>`,
+vol:()=>{const tot=S.drive?S.drive.size/1048576:0,img=S.iso?0:0,cols=['#6c7bff','#2fbf9b','#e0a030','#e0607e','#9a6cff'];
+return`<h1>Тома</h1><p class="sub">Дополнительные разделы после системного образа. Последний том с размером 0 займёт всё свободное место.</p>
+<div class="card"><label class="row"><input type="checkbox" ${S.useVol?'checked':''} onchange="S.useVol=this.checked;save();draw()"> Создавать тома после записи образа</label>
+<table style="margin-top:10px"><tr><th>Метка</th><th>Размер, МБ (0 = остаток)</th><th>Файловая система</th><th></th></tr>
+${S.volumes.map((v,i)=>`<tr><td><input value="${v.label}" maxlength="11" onchange="S.volumes[${i}].label=this.value;save()"></td>
+<td><input type="number" min="0" value="${v.size}" onchange="S.volumes[${i}].size=+this.value;save();draw()"></td>
+<td><select onchange="S.volumes[${i}].fs=this.value;save()">${['exfat','fat32','ntfs','ext4'].map(f=>`<option ${v.fs==f?'selected':''}>${f}</option>`).join('')}</select></td>
+<td><button class="b x" onclick="S.volumes.splice(${i},1);save();draw()">Удалить</button></td></tr>`).join('')}</table>
+<div class="seg">${S.volumes.map((v,i)=>`<div style="background:${cols[i%5]};flex:${v.size||Math.max(1,(tot-needed())||1)}">${v.label}</div>`).join('')}</div>
+<button class="b" style="margin-top:8px" onclick="S.volumes.push({label:'VOL'+(S.volumes.length+1),size:1024,fs:'exfat'});save();draw()">Добавить том</button>
+<p class="m" style="color:#e0a030">Экспериментально. На Windows после записи образа лишний том может нарушить загрузку флешки, поэтому по умолчанию тома выключены. Включайте только если нужны данные рядом с системой.</p><p class="m">На флешках с MBR максимум 4 раздела вместе с самим образом. exFAT читается на Windows, macOS и Linux; ext4 — только на Linux.</p></div>`},
+tools:()=>`<h1>Программы</h1><p class="sub">Файлы окажутся в папке Tools на первом томе флешки.</p><div class="card">
+${S.tools.length?S.tools.map((t,i)=>`<div class="row" style="padding:6px 0"><div class="grow">${t.name}</div><span class="m">${t.src}</span><button class="b x" onclick="S.tools.splice(${i},1);save();draw()">Убрать</button></div>`).join(''):'<p class="m">Пока пусто. Добавьте файлы с компьютера или скачайте по ссылке.</p>'}
+<div class="row" style="margin-top:12px"><button class="b" onclick="addTools()">Добавить файлы</button><input id="tu" class="grow" placeholder="https://…/program.exe"><button class="b" id="tb" onclick="addToolUrl()">Скачать и добавить</button></div></div>
+<p class="m">Нужен хотя бы один том — иначе копировать некуда.</p>`,
+builds:()=>`<h1>Сборки</h1><p class="sub">Сохраняйте набор «тома + программы + образ» и возвращайтесь к нему в один клик.</p><div class="card">
+<div class="row"><input id="bn" class="grow" placeholder="Название, например «Админская флешка»"><button class="b pri" style="padding:9px 18px" onclick="saveBuild()">Сохранить текущую</button></div></div>
+${S.builds.map((b,i)=>`<div class="card row"><div class="grow"><b>${b.name}</b><div class="m">${b.volumes.length} том(а) · ${b.tools.length} программ${b.iso?' · '+b.iso.split(/[\\/]/).pop():''}</div></div>
+<button class="b" onclick="loadBuild(${i})">Применить</button><button class="b" onclick="navigator.clipboard.writeText(JSON.stringify(S.builds[${i}]))">Копировать JSON</button><button class="b x" onclick="S.builds.splice(${i},1);save();draw()">Удалить</button></div>`).join('')||'<p class="m">Сборок пока нет.</p>'}`,
+ui:()=>`<h1>Оформление</h1><p class="sub">Подстройте приложение под себя.</p><div class="card"><div class="row">
+<label>Акцентный цвет <input type="color" value="${S.ui.a}" onchange="S.ui.a=this.value;save();theme()"></label>
+<label>Тема <select onchange="S.ui.th=this.value;save();theme()">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая']].map(([k,n])=>`<option value="${k}" ${S.ui.th==k?'selected':''}>${n}</option>`).join('')}</select></label>
+<label>Скругление <input type="range" min="0" max="26" value="${S.ui.r}" oninput="S.ui.r=+this.value;save();theme()"></label></div></div>`};
+async function refresh(){try{S.drives=await api.drives();if(S.drive&&!S.drives.find(d=>d.id==S.drive.id))S.drive=null}catch(e){S.log.push('Не удалось получить список дисков: '+e.message)}S.isos=await api.isos();draw()}
+async function flash(){const d=S.drive;if(!confirm(`ВСЕ ДАННЫЕ на «${d.name}» (${GB(d.size)}) будут безвозвратно удалены. Продолжить?`))return;
+S.busy=true;S.log=[];S.prog={p:0,t:'Старт'};draw();
+if(S.mode=='auto'&&!S.kind)S.kind=await api.detect(S.iso);const k=S.mode=='auto'?S.kind:S.mode;
+const r=await(k=='windows'?api.flashWin({drive:d,iso:S.iso,tools:S.tools.map(t=>t.path)}):api.flash({drive:d,iso:S.iso,volumes:S.useVol?S.volumes:[],tools:S.tools.map(t=>t.path)}));S.busy=false;draw();if(!r.ok)alert(r.error)}
+async function restore(){const d=S.drive;if(!d)return alert('Сначала выберите флешку');
+if(!confirm(`Флешка «${d.name}» (${GB(d.size)}) будет ПОЛНОСТЬЮ очищена и отформатирована. Продолжить?`))return;
+S.busy=true;S.log=[];draw();const r=await api.restore({drive:d,fs:$('#rfs')?$('#rfs').value:'exfat',label:'USB'});S.busy=false;draw();alert(r.ok?'Флешка восстановлена':r.error)}
+function setIso(p){S.iso=p;S.kind=null;draw();api.detect(p).then(k=>{if(S.iso==p){S.kind=k;draw()}})}
+function pick(p,on){S.picks=S.picks.filter(x=>x!=p);if(on)S.picks.push(p);draw()}
+async function addExtra(){for(const p of await api.pickFiles()){const n=p.split(/[\\/]/).pop();if(!S.extra.find(e=>e.path==p)){S.extra.push({name:n,path:p});S.picks.push(p)}}draw()}
+async function ventoy(){const d=S.drive;if(!confirm(`ВСЕ ДАННЫЕ на «${d.name}» (${GB(d.size)}) будут удалены. Установить мультизагрузку?`))return;S.busy=true;S.log=[];S.prog={p:0,t:'Старт'};draw();const r=await api.ventoy({drive:d});S.busy=false;draw();if(!r.ok)alert(r.error)}
+async function addIsos(){S.busy=true;S.log=[];S.prog={p:0,t:'Старт'};draw();const r=await api.addIsos({drive:S.drive,files:S.picks,tools:S.tools.map(t=>t.path)});S.busy=false;draw();if(!r.ok)alert(r.error)}
+async function dlOs(id){const o=LIB.find(x=>x.id==id),d=S.dl[id]={busy:true};draw();
+try{const url=await api.resolve({dir:o.dir,re:o.re,url:o.url});d.path=await api.download({url,id});d.done=true}catch(e){d.err=e.message}d.busy=false;S.isos=await api.isos();draw()}
+async function dlCustom(){const u=$('#cu').value.trim();if(!u)return;const id='c'+Date.now();S.dl[id]={busy:true};try{S.iso=await api.download({url:u,id});S.isos=await api.isos();go('write')}catch(e){alert(e.message)}}
+async function addTools(){for(const p of await api.pickFiles())S.tools.push({name:p.split(/[\\/]/).pop(),path:p,src:'файл'});save();draw()}
+async function addToolUrl(){const u=$('#tu').value.trim();if(!u)return;$('#tb').textContent='Скачиваю…';try{const p=await api.download({url:u,id:'tool',tools:true});S.tools.push({name:p.split(/[\\/]/).pop(),path:p,src:'ссылка'});save()}catch(e){alert(e.message)}draw()}
+function saveBuild(){const n=$('#bn').value.trim()||'Сборка '+(S.builds.length+1);S.builds.push({name:n,volumes:JSON.parse(JSON.stringify(S.volumes)),tools:JSON.parse(JSON.stringify(S.tools)),iso:S.iso,useVol:S.useVol});save();draw()}
+function loadBuild(i){const b=S.builds[i];S.volumes=b.volumes;S.tools=b.tools;S.iso=b.iso;S.useVol=b.useVol;save();go('write')}
+api.on('log',m=>{S.log.push(m);upd()});api.on('prog',p=>{S.prog=p;upd()});
+api.on('dl',({id,got,total,speed})=>{const k=S.dl[id];if(k){Object.assign(k,{got,total,speed});if(S.page=='lib'&&!k._t){k._t=1;setTimeout(()=>{k._t=0;draw()},400)}}});
+(async()=>{const a=await api.admin();$('#adm').textContent=a?'Права администратора есть':'Нет прав администратора — запись не заработает';draw();refresh()})();
+</script></body></html>
